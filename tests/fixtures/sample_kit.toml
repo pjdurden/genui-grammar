@@ -1,0 +1,13 @@
+max_depth = 3
+
+[components.Text]
+props.value = { type = "string" }
+
+[components.Button]
+props.label = { type = "string" }
+props.variant = { type = "enum", values = ["primary", "secondary", "ghost"], required = false }
+props.onClick = { type = "action", required = false }
+
+[components.Card]
+props.children = { type = "children" }
+props.title = { type = "string", required = false }

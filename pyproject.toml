@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "genui-grammar"
+version = "0.1.0"
+description = "Compile a UI component kit into a constrained-decoding grammar with streaming partial-render validity."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8", "hypothesis>=6", "lark>=1.1"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/genui_grammar"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
