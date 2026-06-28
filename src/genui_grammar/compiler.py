@@ -1,3 +1,5 @@
+import json
+
 from .types import Component, Manifest, Prop, PropKind
 
 _STRING_TERMINAL = r'STRING: /"([^"\\]|\\.)*"/'
@@ -11,14 +13,14 @@ def _lit(text: str) -> str:
 
 
 def _prop_segment(prop: Prop, level: int) -> str:
-    key = _lit(f',"{prop.name}":')
+    key = _lit(',' + json.dumps(prop.name) + ':')
     if prop.kind is PropKind.CHILDREN:
         if level == 0:
             return f'{key} {_lit("[]")}'
         child = f"node_{level - 1}"
         return f'{key} {_lit("[")} ({child} ({_lit(",")} {child})*)? {_lit("]")}'
     if prop.kind is PropKind.ENUM:
-        opts = " | ".join(_lit(f'"{v}"') for v in prop.values)
+        opts = " | ".join(_lit(json.dumps(v)) for v in prop.values)
         return f"{key} ({opts})"
     if prop.kind in (PropKind.STRING, PropKind.ACTION):
         return f"{key} STRING"
@@ -30,7 +32,7 @@ def _prop_segment(prop: Prop, level: int) -> str:
 
 
 def _component_rule(comp: Component, level: int) -> str:
-    segments = [_lit(f'{{"type":"{comp.name}"')]
+    segments = [_lit('{"type":' + json.dumps(comp.name))]
     for prop in comp.props:
         seg = _prop_segment(prop, level)
         segments.append(seg if prop.required else f"({seg})?")

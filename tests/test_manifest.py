@@ -41,3 +41,24 @@ def test_two_children_props_rejected():
     )
     with pytest.raises(ValueError):
         loads_manifest(text)
+
+
+# I2: component name validation
+def test_case_collision_rejected():
+    # 'Button' and 'button' lower() to the same string; Lark rule names collide.
+    text = (
+        '[components.Button]\n'
+        'props.label = { type = "string" }\n'
+        '[components.button]\n'
+        'props.label = { type = "string" }\n'
+    )
+    with pytest.raises(ValueError):
+        loads_manifest(text)
+
+
+def test_non_identifier_name_rejected():
+    # Component names must match ^[A-Za-z_][A-Za-z0-9_]*$ to be valid Lark identifiers.
+    # A name with a hyphen is not a valid identifier.
+    text = '[components."We-rd"]\nprops.x = { type = "string" }\n'
+    with pytest.raises(ValueError):
+        loads_manifest(text)
