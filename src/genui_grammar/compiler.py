@@ -10,10 +10,13 @@ def _lit(text: str) -> str:
     return f'"{escaped}"'
 
 
-def _prop_segment(prop: Prop) -> str:
+def _prop_segment(prop: Prop, level: int) -> str:
     key = _lit(f',"{prop.name}":')
     if prop.kind is PropKind.CHILDREN:
-        return f'{key} {_lit("[")} (node ({_lit(",")} node)*)? {_lit("]")}'
+        if level == 0:
+            return f'{key} {_lit("[]")}'
+        child = f"node_{level - 1}"
+        return f'{key} {_lit("[")} ({child} ({_lit(",")} {child})*)? {_lit("]")}'
     if prop.kind is PropKind.ENUM:
         opts = " | ".join(_lit(f'"{v}"') for v in prop.values)
         return f"{key} ({opts})"
@@ -26,20 +29,23 @@ def _prop_segment(prop: Prop) -> str:
     raise ValueError(f"unhandled prop kind {prop.kind}")
 
 
-def _component_rule(comp: Component) -> str:
+def _component_rule(comp: Component, level: int) -> str:
     segments = [_lit(f'{{"type":"{comp.name}"')]
     for prop in comp.props:
-        seg = _prop_segment(prop)
+        seg = _prop_segment(prop, level)
         segments.append(seg if prop.required else f"({seg})?")
     segments.append(_lit("}"))
     return " ".join(segments)
 
 
 def compile_grammar(manifest: Manifest) -> str:
-    lines = ["start: node"]
-    lines.append("node: " + " | ".join(f"{c.name.lower()}_node" for c in manifest.components))
-    for comp in manifest.components:
-        lines.append(f"{comp.name.lower()}_node: {_component_rule(comp)}")
+    depth = manifest.max_depth
+    lines = [f"start: node_{depth}"]
+    for level in range(depth + 1):
+        group = " | ".join(f"{c.name.lower()}_node_{level}" for c in manifest.components)
+        lines.append(f"node_{level}: {group}")
+        for comp in manifest.components:
+            lines.append(f"{comp.name.lower()}_node_{level}: {_component_rule(comp, level)}")
     lines.append(_STRING_TERMINAL)
     lines.append(_NUMBER_TERMINAL)
     return "\n".join(lines)
