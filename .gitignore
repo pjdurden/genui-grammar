@@ -1,0 +1,16 @@
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# Virtualenv
+.venv/
+
+# Caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+
+# Subagent-driven-development scratch (ledger + briefs + review packages)
+.superpowers/
