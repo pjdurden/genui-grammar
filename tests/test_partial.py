@@ -35,4 +35,10 @@ def test_open_children_array_is_empty_card():
 def test_completed_child_plus_partial_sibling():
     prefix = '{"type":"Card","children":[{"type":"Text","value":"hi"},{"type":"Butto'
     out = parse_partial(prefix, M)
-    assert out == {"type": "Card", "children": [{"type": "Text", "value": "hi"}]}
+    assert out == {
+        "type": "Card",
+        "children": [
+            {"type": "Text", "value": "hi"},
+            {"type": "__skeleton"},
+        ],
+    }
