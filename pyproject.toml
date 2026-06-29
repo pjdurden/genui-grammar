@@ -12,10 +12,11 @@ dependencies = []
 [project.optional-dependencies]
 test = ["pytest>=8", "hypothesis>=6", "lark>=1.1"]
 engine = ["llguidance>=1.7", "tiktoken>=0.7"]
+demo = ["fastapi>=0.110", "uvicorn>=0.29", "llguidance>=1.7", "tiktoken>=0.7"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/genui_grammar"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 testpaths = ["tests"]

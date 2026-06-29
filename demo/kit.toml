@@ -1,0 +1,27 @@
+max_depth = 4
+
+[components.Card]
+props.children = { type = "children" }
+props.title = { type = "string", required = false }
+
+[components.Heading]
+props.text = { type = "string" }
+
+[components.Text]
+props.text = { type = "string" }
+
+[components.Button]
+props.label = { type = "string" }
+props.variant = { type = "enum", values = ["primary", "secondary", "ghost"], required = false }
+
+[components.Badge]
+props.text = { type = "string" }
+props.tone = { type = "enum", values = ["neutral", "success", "warning"], required = false }
+
+[components.BarChart]
+props.children = { type = "children" }
+props.title = { type = "string", required = false }
+
+[components.Bar]
+props.value = { type = "number" }
+props.label = { type = "string", required = false }
