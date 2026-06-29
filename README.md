@@ -66,7 +66,9 @@ The same grammar that masks here is the one a server hands to vLLM or llama.cpp 
 
 ## Demo: watch a UI assemble live (optional)
 
-    pip install "genui-grammar[demo]"
+From a checkout of the repo:
+
+    pip install -e ".[demo]"
     uvicorn demo.app:app --reload
 
 Open http://127.0.0.1:8000. Pick an example or paste your own kit and tree, and watch the

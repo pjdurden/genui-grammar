@@ -9,10 +9,12 @@ from pathlib import Path
 import tiktoken
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
+from lark import Lark
 from pydantic import BaseModel
 
 from genui_grammar.manifest import load_manifest, loads_manifest
 from genui_grammar.canonical import serialize
+from genui_grammar.compiler import compile_grammar
 from genui_grammar.partial import parse_partial
 
 HERE = Path(__file__).parent
@@ -81,6 +83,8 @@ def _resolve(req: StreamRequest):
             raise HTTPException(status_code=404, detail=f"unknown example {req.example!r}")
         return DEMO_KIT, EXAMPLES[req.example]
     if req.manifest is not None and req.tree is not None:
+        if len(req.manifest) > 20000 or len(json.dumps(req.tree)) > 20000:
+            raise HTTPException(status_code=413, detail="manifest or tree too large")
         try:
             manifest = loads_manifest(req.manifest)
         except Exception as exc:
@@ -89,6 +93,13 @@ def _resolve(req: StreamRequest):
             serialize(req.tree, manifest)
         except Exception as exc:
             raise HTTPException(status_code=400, detail=f"invalid tree for manifest: {exc}")
+        try:
+            grammar = compile_grammar(manifest)
+            Lark(grammar, parser="earley", lexer="dynamic_complete").parse(serialize(req.tree, manifest))
+        except HTTPException:
+            raise
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"tree is not valid for this kit: {exc}")
         return manifest, req.tree
     raise HTTPException(status_code=400, detail="provide 'example' or both 'manifest' and 'tree'")
 

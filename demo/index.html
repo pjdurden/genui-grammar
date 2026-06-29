@@ -101,17 +101,33 @@ function render(node) {
       el.appendChild(bars); return el;
     }
     case "Bar": { const el = document.createElement("div"); el.className = "text"; el.textContent = (node.label || "") + ": " + (node.value ?? ""); return el; }
-    default: return skel();
+    default: {
+      const el = document.createElement("div"); el.className = "card";
+      const h = document.createElement("div"); h.className = "card-title"; h.textContent = t;
+      el.appendChild(h);
+      for (const [k, v] of Object.entries(node)) {
+        if (k === "type" || k === "__partial") continue;
+        if (Array.isArray(v)) { v.forEach(c => el.appendChild(render(c))); }
+        else { const p = document.createElement("div"); p.className = "text"; p.textContent = k + ": " + v; el.appendChild(p); }
+      }
+      return el;
+    }
   }
 }
 function skel() { const d = document.createElement("div"); d.className = "skeleton"; return d; }
+
+function showErr(msg) {
+  stage.replaceChildren();
+  const d = document.createElement("div"); d.className = "err"; d.textContent = msg;
+  stage.appendChild(d);
+}
 
 async function streamPayload(payload) {
   stage.innerHTML = "";
   let resp;
   try { resp = await fetch("/stream", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); }
-  catch (e) { stage.innerHTML = '<div class="err">' + e + '</div>'; return; }
-  if (!resp.ok) { const t = await resp.text(); stage.innerHTML = '<div class="err">' + resp.status + ' ' + t + '</div>'; return; }
+  catch (e) { showErr(String(e)); return; }
+  if (!resp.ok) { const t = await resp.text(); showErr(resp.status + ' ' + t); return; }
   const reader = resp.body.getReader(); const dec = new TextDecoder(); let buf = "";
   while (true) {
     const { value, done } = await reader.read(); if (done) break;
@@ -138,7 +154,7 @@ async function loadExamples() {
 }
 document.getElementById("run").onclick = () => {
   let tree; try { tree = JSON.parse(document.getElementById("tree").value); }
-  catch (e) { stage.innerHTML = '<div class="err">tree is not valid JSON</div>'; return; }
+  catch (e) { showErr('tree is not valid JSON'); return; }
   streamPayload({ manifest: document.getElementById("manifest").value, tree, delay_ms: 45 });
 };
 loadExamples();

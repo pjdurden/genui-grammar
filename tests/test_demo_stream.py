@@ -3,6 +3,7 @@ import pytest
 
 pytest.importorskip("fastapi")
 pytest.importorskip("tiktoken")
+pytest.importorskip("lark")
 
 from fastapi.testclient import TestClient
 from demo.app import app, DEMO_KIT, EXAMPLES
@@ -84,3 +85,23 @@ def test_examples_listing():
     r = client.get("/examples")
     assert r.status_code == 200
     assert set(r.json()["examples"]) == set(EXAMPLES)
+
+
+def test_paste_out_of_enum_value_is_400():
+    manifest = (
+        'max_depth = 1\n'
+        '[components.Tag]\n'
+        'props.kind = { type = "enum", values = ["a", "b"] }\n'
+    )
+    r = client.post("/stream", json={"manifest": manifest, "tree": {"type": "Tag", "kind": "z"}, "delay_ms": 0})
+    assert r.status_code == 400
+
+
+def test_paste_missing_required_prop_is_400():
+    manifest = (
+        'max_depth = 1\n'
+        '[components.Tag]\n'
+        'props.kind = { type = "string" }\n'
+    )
+    r = client.post("/stream", json={"manifest": manifest, "tree": {"type": "Tag"}, "delay_ms": 0})
+    assert r.status_code == 400
