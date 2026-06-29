@@ -34,4 +34,32 @@ parse_partial('{"type":"Button"', manifest)
 
 ## Status
 
-v0.1: pure-Python core (grammar compiler, partial parser, property-tested). Engine integration, bindings, and the streaming demo are on the roadmap.
+v0.2: pure-Python core plus an optional llguidance engine adapter (real token masking, property-tested). Bindings and the streaming demo are on the roadmap.
+
+## Engine: real token masking (optional)
+
+Install the engine extra (no model or GPU needed, just a tokenizer):
+
+    pip install "genui-grammar[engine]"
+
+```python
+from genui_grammar import loads_manifest, serialize
+from genui_grammar.engine import build_matcher, lltokenizer_from_tiktoken
+
+kit = '''
+max_depth = 2
+[components.Button]
+props.label = { type = "string" }
+props.variant = { type = "enum", values = ["primary", "secondary"], required = false }
+'''
+manifest = loads_manifest(kit)
+
+tok = lltokenizer_from_tiktoken("gpt2")
+matcher = build_matcher(manifest, tok)
+
+# A valid component tree is accepted token by token by the real engine.
+toks = tok.tokenize_str(serialize({"type": "Button", "label": "Buy"}, manifest))
+assert matcher.validate_tokens(toks) == len(toks)
+```
+
+The same grammar that masks here is the one a server hands to vLLM or llama.cpp through llguidance, so the UI a model emits is valid by construction.

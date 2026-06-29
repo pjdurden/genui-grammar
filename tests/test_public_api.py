@@ -5,7 +5,7 @@ FIXTURE = Path(__file__).parent / "fixtures" / "sample_kit.toml"
 
 
 def test_public_surface():
-    assert g.__version__ == "0.1.0"
+    assert g.__version__ == "0.2.0"
     m = g.load_manifest(FIXTURE)
     grammar = g.compile_grammar(m)
     assert "start:" in grammar
