@@ -34,7 +34,7 @@ parse_partial('{"type":"Button"', manifest)
 
 ## Status
 
-v0.2: pure-Python core plus an optional llguidance engine adapter (real token masking, property-tested). Bindings and the streaming demo are on the roadmap.
+v0.3: pure-Python core, optional llguidance engine adapter, and a streaming-render demo. Bindings and the standard-import adapter are on the roadmap.
 
 ## Engine: real token masking (optional)
 
@@ -63,3 +63,13 @@ assert matcher.validate_tokens(toks) == len(toks)
 ```
 
 The same grammar that masks here is the one a server hands to vLLM or llama.cpp through llguidance, so the UI a model emits is valid by construction.
+
+## Demo: watch a UI assemble live (optional)
+
+    pip install "genui-grammar[demo]"
+    uvicorn demo.app:app --reload
+
+Open http://127.0.0.1:8000. Pick an example or paste your own kit and tree, and watch the
+component tree build token by token. Every frame is produced by the library's parse_partial,
+so the UI is renderable at every step and never flashes broken. The stream is a deterministic
+replay (no model, no GPU), which is exactly what makes it recordable.

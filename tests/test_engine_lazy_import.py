@@ -11,10 +11,10 @@ def test_importing_package_does_not_import_engine_deps():
     assert "tiktoken" not in sys.modules
 
 
-def test_version_is_0_2_0():
+def test_version_is_0_3_0():
     import genui_grammar
     importlib.reload(genui_grammar)
-    assert genui_grammar.__version__ == "0.2.0"
+    assert genui_grammar.__version__ == "0.3.0"
 
 
 def test_engine_missing_extra_raises(monkeypatch):

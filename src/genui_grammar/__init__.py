@@ -4,7 +4,7 @@ from .manifest import load_manifest, loads_manifest, parse_manifest
 from .partial import parse_partial
 from .types import Component, Manifest, Prop, PropKind
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "serialize",

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "genui-grammar"
-version = "0.2.0"
+version = "0.3.0"
 description = "Compile a UI component kit into a constrained-decoding grammar with streaming partial-render validity."
 requires-python = ">=3.11"
 dependencies = []
