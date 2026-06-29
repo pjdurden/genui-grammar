@@ -15,7 +15,7 @@ _EXTRA_HINT = (
 def _require_llguidance():
     try:
         import llguidance
-    except ImportError as exc:  # pragma: no cover - exercised via lazy-import test
+    except ImportError as exc:  # exercised via test_engine_missing_extra_raises
         raise ImportError(_EXTRA_HINT) from exc
     return llguidance
 
@@ -41,6 +41,7 @@ def build_matcher(manifest: Manifest, tokenizer):
     """Build an llguidance LLMatcher that masks tokens to the manifest's grammar.
 
     `tokenizer` must be an llguidance LLTokenizer (see lltokenizer_from_tiktoken).
+    The returned matcher is stateful; build a fresh one per validation.
     """
     llg = _require_llguidance()
     return llg.LLMatcher(tokenizer, grammar_for_engine(manifest))

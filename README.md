@@ -24,7 +24,7 @@ props.variant = { type = "enum", values = ["primary", "secondary"], required = f
 
 manifest = loads_manifest(kit)
 
-# 1. Compile the grammar to constrain a decoder (llguidance integration lands in the next release).
+# 1. Compile the grammar to constrain a decoder (see the engine section below for real masking).
 grammar = compile_grammar(manifest)
 
 # 2. Normalize any streamed prefix into a renderable partial tree.

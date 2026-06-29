@@ -4,7 +4,7 @@ import pytest
 pytest.importorskip("llguidance")
 pytest.importorskip("tiktoken")
 
-from genui_grammar.manifest import load_manifest
+from genui_grammar.manifest import load_manifest, loads_manifest
 from genui_grammar.canonical import serialize
 from genui_grammar.engine import build_matcher, lltokenizer_from_tiktoken
 
@@ -32,10 +32,24 @@ def test_valid_trees_fully_masked_through():
 
 def test_foreign_prop_rejected_partway():
     # 'value' belongs to Text, not Button: the engine masks it out mid-sequence.
-    accepted, total = _accepts_prefix_of('{"type":"Button","value":"x"}')
+    # The required prop 'label' is satisfied first so the foreign prop is the sole rejection reason.
+    accepted, total = _accepts_prefix_of('{"type":"Button","label":"x","value":"y"}')
     assert accepted < total
 
 
 def test_unknown_component_rejected_partway():
     accepted, total = _accepts_prefix_of('{"type":"Slider","value":1}')
     assert accepted < total
+
+
+def test_escaping_seam_accepted_in_engine():
+    kit = loads_manifest(
+        'max_depth = 1\n'
+        '[components.Tag]\n'
+        'props.kind = { type = "enum", values = ["a\\"b", "c\\\\d", "plain"] }\n'
+    )
+    for value in ['a"b', 'c\\d', 'plain']:
+        node = {"type": "Tag", "kind": value}
+        matcher = build_matcher(kit, TOK)
+        toks = TOK.tokenize_str(serialize(node, kit))
+        assert matcher.validate_tokens(toks) == len(toks), value
