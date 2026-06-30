@@ -75,3 +75,22 @@ Open http://127.0.0.1:8000. Pick an example or paste your own kit and tree, and 
 component tree build token by token. Every frame is produced by the library's parse_partial,
 so the UI is renderable at every step and never flashes broken. The stream is a deterministic
 replay (no model, no GPU), which is exactly what makes it recordable.
+
+## Publishing
+
+Commits may be created locally unsigned (for example by tooling without the signing key). Sign
+every commit, then push the full-stack branch as main to a new GitHub repo:
+
+    # 1. Sign all commits in history (commit.gpgsign is already enabled)
+    git rebase --root --exec 'git commit --amend --no-edit -S'
+
+    # 2. Make the current full-stack branch the main line
+    git branch -M main
+
+    # 3. Create the GitHub repo and push (requires an authenticated gh CLI)
+    gh repo create genui-grammar --public --source=. --remote=origin --push
+
+To add the remote by hand instead of using gh:
+
+    git remote add origin git@github.com:<you>/genui-grammar.git
+    git push -u origin main
