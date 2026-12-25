@@ -2,8 +2,12 @@ import json
 
 from .types import Component, Manifest, Prop, PropKind
 
-_STRING_TERMINAL = r'STRING: /"([^"\\]|\\.)*"/'
-_NUMBER_TERMINAL = r"NUMBER: /-?[0-9]+(\.[0-9]+)?/"
+# Exactly the string and number tokens of RFC 8259. [0-9] rather than \d, which
+# also matches non-ASCII digits.
+_STRING_TERMINAL = (
+    r'STRING: /"([^"\\\x00-\x1f]|\\(["\\\/bfnrt]|u[0-9a-fA-F]{4}))*"/'
+)
+_NUMBER_TERMINAL = r"NUMBER: /-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?/"
 
 
 def _lit(text: str) -> str:
