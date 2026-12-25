@@ -13,6 +13,7 @@ _NUMBER_TERMINAL = r"NUMBER: /-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?/"
 def _lit(text: str) -> str:
     """Emit a Lark string-literal terminal matching exactly `text`."""
     escaped = text.replace("\\", "\\\\").replace('"', '\\"')
+    escaped = escaped.replace("\x7f", "\\x7f")  # llguidance refuses a raw DEL
     return f'"{escaped}"'
 
 
@@ -24,7 +25,11 @@ def _prop_segment(prop: Prop, level: int) -> str:
         child = f"node_{level - 1}"
         return f'{key} {_lit("[")} ({child} ({_lit(",")} {child})*)? {_lit("]")}'
     if prop.kind is PropKind.ENUM:
-        opts = " | ".join(_lit(json.dumps(v)) for v in prop.values)
+        # Raw UTF-8 is what canonical.serialize writes; the \u spelling is equal JSON.
+        spellings = dict.fromkeys(
+            json.dumps(v, ensure_ascii=ascii_only) for v in prop.values for ascii_only in (False, True)
+        )
+        opts = " | ".join(_lit(s) for s in spellings)
         return f"{key} ({opts})"
     if prop.kind in (PropKind.STRING, PropKind.ACTION):
         return f"{key} STRING"
